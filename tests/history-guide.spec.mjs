@@ -306,6 +306,12 @@ test('links to the Partition plate from the standalone atlas', async ({ page }, 
   await guide.getByRole('button', { name: /Lines drawn across Panjab/ }).click();
   await expect(guide.getByRole('link', { name: 'View source image' })).toHaveAttribute('href', partitionBoundaryPlate.url);
   await expect(plate).toHaveCount(0);
+  await page.goto('/panjab-history-viz.html#partition-punjab');
+  await page.getByRole('button', { name: 'Read the story' }).click();
+  const illustration = page.locator('#story-scene img');
+  await expect(illustration).toHaveAttribute('src', /^data:image\/webp;base64,/);
+  await expect.poll(() => illustration.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('#image-credit')).toContainText('April 1946');
 });
 
 test('keeps the first chapter choices above the fold beside the map and in landscape', async ({ page }, info) => {

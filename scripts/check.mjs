@@ -280,5 +280,5 @@ const snapshotEras = new Set(mapSnapshots.map(snapshot => {
 assert.deepEqual([...snapshotEras], eras.map(era => era.id), 'The map library must cover every era in order');
 
 console.log(`Verified ${history.length} events across ${eras.length} eras, with ${trail.length} on the Sikh history trail.`);
-console.log(`Verified globe layers and snapshots for ${eventYears.size} timeline years, and archival images for ${Object.keys(artwork).length} stories.`);
+console.log(`Verified globe layers and snapshots for ${eventYears.size} timeline years, and credited images for ${Object.keys(artwork).length} stories.`);
 console.log(`Verified ${chapters.length} chapters, ${journeys.length} journeys, ${mapPlates.length} archival maps and ${mapSnapshots.length} globe views.`);

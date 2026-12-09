@@ -756,7 +756,10 @@ test('opens the public atlas under the GitHub Pages project path', async ({ page
   await page.goto(base + '#partition-punjab');
   await expect(page.locator('#event-title')).toHaveText('Partition cuts across Punjab');
   await page.getByRole('button', { name: 'Read the story' }).click();
-  await expect(page.locator('#story-figure')).toBeHidden();
+  await expect(art).toHaveAttribute('src', /punjab-1941-distribution\.webp$/);
+  await expect.poll(() => art.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('#image-credit')).toContainText('U.S. Department of State');
+  await expect(page.locator('#image-credit')).toContainText('April 1946');
   await page.getByText('Sources and further reading', { exact: true }).click();
   await expect(page.getByRole('link', { name: /1947 Punjab boundary map/ })).toHaveAttribute('href', /https:\/\/commons\.wikimedia\.org\/wiki\/File:Partition_map_of_Punjab/);
   await page.getByRole('button', { name: 'Close story' }).click();

@@ -221,6 +221,16 @@ export const artwork = {
     credit: 'Plan of Jallianwala Bagh published in the Punjab sub-committee’s Congress Party Inquiry report, Lahore, 1920 (public domain).',
     licenseUrl: publicDomain,
   },
+  'partition-punjab': {
+    file: 'punjab-1941-distribution.webp',
+    placeholder: '#ddd6bb',
+    alt: 'A printed map with colored and hatched areas showing the largest communities across Punjab in the 1941 census',
+    position: 'center',
+    readerOnly: true,
+    url: commons + 'Punjab_and_adjacent_areas_Distribution_of_Largest_communities_1941_-_DPLA_-_afb4743f27390e3abbbda643ebaa86f3.jpg',
+    credit: 'The largest communities recorded in Punjab by the 1941 census, mapped by the U.S. Department of State in April 1946. U.S. National Archives, 159080955. Public domain in the United States. Resized and converted to WebP.',
+    licenseUrl: 'https://rightsstatements.org/page/NoC-US/1.0/',
+  },
   'kartarpur-corridor': {
     file: 'kartarpur-sahib.webp',
     placeholder: '#837461',

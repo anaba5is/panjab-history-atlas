@@ -24,4 +24,4 @@ npm test
 
 Keep the change focused and link the issue when one exists. Tell reviewers which checks and viewport sizes you exercised. The browser suite covers desktop, tablet, phone portrait, and phone landscape.
 
-For changes to historical geography, record the date range and identify the source for each reconstruction. Give added media an alt description and record its creator, source, reuse terms, and any edits such as cropping or resizing. See the [map methods](assets/territory-sources.md) and [artwork credits](src/artwork.mjs).
+For changes to historical geography, record the date range and identify the source for each reconstruction. Give added media an alt description and record its creator, source, reuse terms, and any edits such as cropping or resizing. Use authentic photographs, scans, or human-made artwork. Prefer historical illustrations, prints, and maps for modern scenes. Check that the rights statement applies to the copy being bundled and permits sharing on the public site and in the standalone atlas. Identify later depictions in the caption. See the [map methods](assets/territory-sources.md) and [artwork credits](src/artwork.mjs).
