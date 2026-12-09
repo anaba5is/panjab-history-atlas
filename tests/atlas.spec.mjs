@@ -592,6 +592,9 @@ test('renders archival artwork and restores the map after story navigation', asy
   await expect(story).toHaveCSS('background-color', 'rgb(27, 25, 22)');
   await expect(story).toHaveCSS('backdrop-filter', 'none');
   await expect(page.locator('#story-figure #image-credit')).toBeVisible();
+  const controls = await story.locator('.story-controls').boundingBox();
+  const picture = await story.locator('#story-scene img').boundingBox();
+  expect(controls.x >= picture.x + picture.width - 1 || controls.y + controls.height <= picture.y + 1).toBe(true);
   const panel = await story.boundingBox();
   const wide = page.viewportSize().width >= 960;
   await expect(story).toHaveAttribute('data-presentation', wide ? 'side' : 'modal');
@@ -756,7 +759,10 @@ test('opens the public atlas under the GitHub Pages project path', async ({ page
   await page.goto(base + '#partition-punjab');
   await expect(page.locator('#event-title')).toHaveText('Partition cuts across Punjab');
   await page.getByRole('button', { name: 'Read the story' }).click();
-  await expect(page.locator('#story-figure')).toBeHidden();
+  await expect(art).toHaveAttribute('src', /punjab-1941-distribution\.webp$/);
+  await expect.poll(() => art.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('#image-credit')).toContainText('U.S. Department of State');
+  await expect(page.locator('#image-credit')).toContainText('April 1946');
   await page.getByText('Sources and further reading', { exact: true }).click();
   await expect(page.getByRole('link', { name: /1947 Punjab boundary map/ })).toHaveAttribute('href', /https:\/\/commons\.wikimedia\.org\/wiki\/File:Partition_map_of_Punjab/);
   await page.getByRole('button', { name: 'Close story' }).click();

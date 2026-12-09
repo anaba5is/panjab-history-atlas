@@ -2,7 +2,7 @@
 
 A historical globe of the five rivers and the communities around them, from the stone tools of the Soan Valley to Panjab in 2026.
 
-**163 events across eight eras** · **57 stops on the Sikh history trail** · **46 illustrated entries**
+**163 events across eight eras** · **57 stops on the Sikh history trail** · **49 illustrated entries**
 
 **[Open the atlas](https://anaba5is.github.io/panjab-history-viz/)** · [Report a bug or correction](https://github.com/anaba5is/panjab-history-viz/issues/new/choose) · [Browse the map sources](https://github.com/anaba5is/panjab-history-viz/blob/main/site/assets/territory-sources.md)
 
@@ -85,4 +85,4 @@ npm run publish:pages
 
 The command builds from the current commit and pushes the public site, this overview, and its screenshots to the [Pages repository](https://github.com/anaba5is/panjab-history-viz). GitHub Actions publishes updates to the [live atlas](https://anaba5is.github.io/panjab-history-viz/). [Deployment status](https://github.com/anaba5is/panjab-history-viz/actions/workflows/pages.yml)
 
-The Partition scene shows an approximate excerpt of the 1947 boundary on the globe. Its sources link to the archival boundary map and a photograph of a refugee train.
+The Partition scene shows an approximate excerpt of the 1947 boundary on the globe. The reader includes a 1946 map of the largest communities recorded in the 1941 census, before the border was drawn. Its sources link to the archival boundary map and a photograph of a refugee train.
