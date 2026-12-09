@@ -244,6 +244,10 @@ test('grades the land and atmosphere across the eight eras while keeping labels 
   expect(skyColors.size).toBe(chapters.length);
   expect(cardColors.size).toBe(1);
 
+  // Keep the pixel sample independent of the Guide's illustration choices.
+  await page.goto('/#partition-punjab');
+  await expect(page.locator('.atlas-maplibre[data-ready=true]')).toHaveAttribute('data-scene', 'partition-punjab');
+
   const samples = await page.evaluate(() => {
     const map = globalThis.__atlasAuditMap;
     map.jumpTo({ center: [73, 28], zoom: 3, pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
