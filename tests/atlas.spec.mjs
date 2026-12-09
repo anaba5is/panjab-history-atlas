@@ -592,6 +592,9 @@ test('renders archival artwork and restores the map after story navigation', asy
   await expect(story).toHaveCSS('background-color', 'rgb(27, 25, 22)');
   await expect(story).toHaveCSS('backdrop-filter', 'none');
   await expect(page.locator('#story-figure #image-credit')).toBeVisible();
+  const controls = await story.locator('.story-controls').boundingBox();
+  const picture = await story.locator('#story-scene img').boundingBox();
+  expect(controls.x >= picture.x + picture.width - 1 || controls.y + controls.height <= picture.y + 1).toBe(true);
   const panel = await story.boundingBox();
   const wide = page.viewportSize().width >= 960;
   await expect(story).toHaveAttribute('data-presentation', wide ? 'side' : 'modal');
