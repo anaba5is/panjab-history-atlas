@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151514">
+  <meta name="description" content="Explore the history of Greater Punjab through a rotatable globe, illustrated chapters, guided map journeys and archival maps.">
+  <title>Panjab History Atlas</title>
+  <link rel="icon" href="./assets/atlas-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/styles.css">
+  <link rel="stylesheet" href="./src/timeline.css">
+  <link rel="stylesheet" href="./src/reader.css">
+  <link rel="stylesheet" href="./assets/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="./src/map.css">
+  <link rel="stylesheet" href="./src/history-guide.css">
+  <link rel="stylesheet" href="./src/guided-tour.css">
+  <script type="module" id="atlas-entry" src="./src/main.mjs"></script>
+</head>
+<body>
+  <a id="skip-link" class="skip-link" href="#chronology">Skip to chronology</a>
+  <main class="atlas" id="atlas" data-starting>
+    <div class="map" id="map" aria-label="Interactive map of Greater Punjab"></div>
+    <p id="atlas-startup" role="status">Loading the atlas…</p>
+    <header class="masthead">
+      <div class="brand"><span class="brand-title">Panjab History Atlas</span></div>
+      <div class="masthead-actions glass" role="group" aria-label="Atlas controls">
+        <button class="header-button" data-icon="search" id="browse" aria-label="Search events" aria-haspopup="dialog" title="Explore events"><span class="tool-label">Search</span></button>
+        <button class="header-button wide-tool" type="button" data-icon="book" id="history-toolbar" aria-controls="history-guide" aria-haspopup="dialog" aria-expanded="false"><span class="tool-label">Guide</span></button>
+        <button class="header-button wide-tool" type="button" data-icon="trail" id="browse-sikh" aria-haspopup="dialog"><span class="tool-label">Sikh trail</span></button>
+        <button class="header-button" type="button" data-icon="globe" id="world-view" aria-label="Globe" aria-pressed="false" title="World view"><span class="tool-label">Globe</span></button>
+        <button class="header-button" type="button" data-icon="target" id="region-view" aria-label="Punjab" aria-pressed="true" title="Punjab view"><span class="tool-label">Punjab</span></button>
+        <button class="header-button compact-tools" type="button" data-icon="layers" id="toggle-map-tools" aria-label="Map controls" aria-controls="map-tools" aria-expanded="false" title="Map controls"></button>
+        <button class="header-button" data-icon="info" id="method" aria-label="About the atlas" aria-haspopup="dialog" title="About the atlas"><span class="tool-label">About</span></button>
+      </div>
+    </header>
+    <section class="event-panel glass" id="event-panel" aria-labelledby="event-title">
+      <button class="event-handle" id="event-handle" type="button" aria-expanded="false" aria-controls="event-summary" aria-label="Expand event summary"></button>
+      <div id="event-preview" class="event-preview" aria-hidden="true" hidden></div>
+      <div class="event-details">
+        <div class="event-meta"><span class="event-date" id="event-date"></span><span id="event-era"></span></div>
+        <h1 id="event-title"></h1>
+        <p class="event-place" id="event-place"></p>
+        <p class="event-map-key" id="empire-extent" hidden title="Approximate extent for the mapped year">
+          <span class="swatch" aria-hidden="true"></span><span id="empire-extent-name"></span>
+        </p>
+        <p class="event-summary" id="event-summary"></p>
+        <div class="event-actions">
+          <button type="button" class="primary-button" id="read" aria-haspopup="dialog" aria-controls="story" aria-expanded="false"><span id="read-label">Read the story</span></button>
+          <button type="button" class="primary-button" id="open-history" aria-haspopup="dialog" aria-controls="history-guide" aria-expanded="false">Explore history</button>
+        </div>
+        <aside class="partition-note" id="partition-note" hidden>
+          <p>The award placed Lahore in West Punjab, Pakistan, and Amritsar in East Punjab, India.</p>
+          <div class="partition-actions">
+            <a href="https://en.wikisource.org/wiki/Radcliffe_Award/Report_of_the_Punjab_Boundary_Commission" target="_blank" rel="noopener noreferrer" aria-label="Approximate 1947 award excerpt">1947 award excerpt</a>
+            <button type="button" hidden>Skip line animation</button>
+          </div>
+        </aside>
+        <button type="button" class="map-comparison" id="compare-reorganisation" hidden>Show 1961 map</button>
+      </div>
+      <section class="guided-tour" id="guided-tour" hidden></section>
+    </section>
+    <div class="map-tools glass" id="map-tools" aria-label="Map controls">
+      <details class="map-disclosure" id="layers">
+        <summary data-icon="layers" aria-label="Map layers" title="Map layers"><span class="tool-label">Layers</span></summary>
+        <fieldset class="map-popover"><legend class="sr-only">Map layers</legend>
+          <label><input type="checkbox" name="terrain" checked> Terrain relief</label>
+          <label><input type="checkbox" name="grid"> Coordinate grid</label>
+          <label><input type="checkbox" name="rivers" checked> Rivers</label>
+          <label><input type="checkbox" name="places" checked> Place names</label>
+          <label><input type="checkbox" name="history" autocomplete="off" checked> Historical territories</label>
+          <label><input type="checkbox" name="borders"> Present-day India–Pakistan border</label>
+        </fieldset>
+      </details>
+      <details class="map-disclosure" id="territories">
+        <summary data-icon="flag" aria-label="Territory key" title="Territory key"><span class="tool-label">Territory</span></summary>
+        <div class="map-popover territory-key">
+          <div class="territory-key-heading">
+            <p class="key-title" id="territory-title">Territories</p>
+            <button type="button" id="view-territory-map" aria-controls="map">View map</button>
+          </div>
+          <form class="map-year-form" id="map-year-form">
+            <label for="map-year">Map year</label>
+            <input type="number" inputmode="numeric" min="1" step="1" id="map-year" required>
+            <select id="map-era" aria-label="Calendar era"><option value="ce">CE</option><option value="bce">BCE</option></select>
+            <button type="submit">Go</button>
+          </form>
+          <label class="territory-scope"><input type="checkbox" id="all-territories" autocomplete="off" checked> All dated territories</label>
+          <p class="key-note" id="territory-coverage" hidden>Unshaded areas have no mapped extent in this atlas for the selected year.</p>
+          <p class="key-note territory-detail" id="territory-detail" hidden></p>
+          <ul id="territory-list"></ul>
+          <p class="key-note" id="territory-note"></p>
+          <div class="key-reference" id="territory-source"></div>
+        </div>
+      </details>
+      <div class="zoom-tools">
+        <button id="zoom-in" data-icon="plus" aria-label="Zoom in" title="Zoom in"></button>
+        <button id="zoom-out" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button>
+        <button id="reset-map" data-icon="target" aria-label="Reset map view" title="Reset map view"></button>
+      </div>
+    </div>
+    <button type="button" class="map-year-status" id="return-to-story-date" data-icon="close" title="Return to story date" hidden><span id="map-year-status"></span></button>
+    <section class="chronology glass" id="chronology" aria-label="Historical timeline" tabindex="-1">
+      <div class="era-scroll"><nav class="era-track" id="eras" aria-label="Historical eras"></nav></div>
+      <select id="era-picker" aria-label="Choose historical era"></select>
+      <div class="timeline-strip">
+        <div class="transport" role="group" aria-label="Timeline playback">
+          <button id="previous" type="button" data-icon="left" aria-label="Previous event" title="Previous event"></button>
+          <button id="play" type="button" data-icon="play" aria-label="Play timeline" title="Play timeline"></button>
+          <button id="next" type="button" data-icon="right" aria-label="Next event" title="Next event"></button>
+        </div>
+        <div class="scrubber">
+          <div class="scrub-labels"><span id="timeline-start"></span><span class="scrub-current" id="timeline-current"></span><span id="timeline-end"></span></div>
+          <div class="scrub-scope" id="timeline-scope"><span id="timeline-era-name"></span><span id="timeline-era-span"></span> <span id="timeline-era-position"></span></div>
+          <div class="scrub-line"><div class="scrub-markers" id="scrub-markers" aria-hidden="true"></div><input type="range" id="scrubber" aria-label="Events within the current era" aria-describedby="timeline-scope"></div>
+        </div>
+        <div class="timeline-actions">
+          <button class="dock-button era-index" id="era-index" type="button" data-icon="list" aria-label="Era events" aria-haspopup="dialog" title="Era events"><span>Era events</span></button>
+        </div>
+      </div>
+    </section>
+    <p class="sr-only" id="announcement" role="status"></p>
+    <section class="river-opening" id="river-opening" aria-labelledby="river-opening-title" hidden>
+      <h2 id="river-opening-title">The five rivers</h2>
+      <p id="river-opening-caption" aria-live="off">Jhelum</p>
+      <button type="button" id="skip-river-opening">Skip opening</button>
+    </section>
+    <div class="era-moment" id="era-moment" hidden>
+      <button type="button" id="skip-era-moment" aria-label="Skip era title">
+        <span id="era-moment-title"></span>
+      </button>
+    </div>
+    <dialog id="story" class="story" aria-labelledby="story-title">
+      <div class="story-controls">
+        <button class="story-action" id="story-guide-return" type="button" aria-controls="history-guide" data-icon="left" hidden><span id="story-guide-return-label">Back to chapter</span></button>
+        <button class="story-action" id="story-map" type="button" aria-controls="map" data-icon="target"><span id="story-map-label">View map</span></button>
+        <button class="dialog-close story-close" type="button" data-close data-icon="close" aria-label="Close story"></button>
+      </div>
+      <div class="story-layout">
+        <figure class="story-figure" id="story-figure" hidden>
+          <div class="story-scene" id="story-scene"></div>
+          <figcaption class="image-credit" id="image-credit"></figcaption>
+        </figure>
+        <article class="story-reading">
+          <header class="story-intro">
+            <div class="event-meta"><span class="event-date" id="story-date"></span><span id="story-era"></span></div>
+            <p id="story-progress" class="story-progress" hidden></p>
+            <h2 id="story-title" tabindex="-1" autofocus></h2>
+            <p class="event-place" id="story-place"></p>
+          </header>
+          <p class="story-lead" id="story-summary"></p>
+          <div id="story-body"></div>
+          <p id="story-note" class="story-note" hidden></p>
+          <details class="story-sources"><summary>Sources and further reading</summary><ul id="story-sources"></ul></details>
+          <footer class="story-footer">
+            <button id="story-prev" class="story-step" type="button" data-icon="left" aria-label="Previous story">Previous</button>
+            <button id="story-next" class="story-step" type="button" data-icon="right" aria-label="Next story">Next</button>
+          </footer>
+        </article>
+      </div>
+    </dialog>
+    <dialog id="history-guide" class="history-guide" aria-labelledby="history-guide-title"></dialog>
+  </main>
+  <dialog id="event-index" class="sheet" aria-labelledby="index-title">
+    <header class="sheet-header"><h2 id="index-title">Explore events</h2><button class="dialog-close" data-close data-icon="close" aria-label="Close event index"></button></header>
+    <div class="index-tools">
+      <label class="sr-only" for="search">Search events</label>
+      <input id="search" type="search" placeholder="Search years, places, or stories" autocomplete="off" autofocus>
+      <label class="sr-only" for="index-era">Historical era</label>
+      <select id="index-era"><option value="">All eras</option></select>
+      <label class="sr-only" for="category">Event category</label>
+      <select id="category"><option value="">All themes</option><option value="culture">Culture</option><option value="faith">Faith</option><option value="power">Power</option><option value="society">Society</option></select>
+    </div>
+    <div class="index-status">
+      <p class="result-count" id="result-count" role="status"></p>
+      <button class="index-action" id="index-trail" type="button" aria-pressed="false">Sikh trail</button>
+      <button class="index-action index-follow" id="index-follow-trail" type="button" hidden></button>
+      <button class="index-action" id="index-clear" type="button" aria-label="Clear event search and filters" hidden>Clear</button>
+    </div>
+    <ol class="index-list" id="index-list" role="list"></ol>
+  </dialog>
+  <dialog id="atlas-guide" class="sheet guide" aria-labelledby="guide-title">
+    <header class="sheet-header"><h2 id="guide-title">About the atlas</h2><button class="dialog-close" data-close data-icon="close" aria-label="Close atlas guide" autofocus></button></header>
+    <div class="guide-copy">
+      <h3>Greater Punjab</h3>
+      <p>This atlas follows the five rivers and the communities in and around their plains. It spans the two present-day Punjabs and includes adjoining parts of the Salt Range, Gandhara, the Himalayan foothills and the eastern and southern margins when they help explain a regional story.</p>
+      <h3>Using the globe</h3>
+      <p>Drag to rotate, and scroll or pinch to zoom. Focus the globe to rotate with the arrow keys. Events open at a scale suited to the location, region or river basin they describe. Globe restores the world view, and Punjab brings the region into focus. Choose an area in the territory key to center it, or enter a year to explore changes between stories.</p>
+      <h3>Reading the geography</h3>
+      <p>The terrain and rivers show present-day geography. A pin may mark a documented site, an associated modern location, or a representative point. Shading shows approximate historical extents. A point can locate a community or seat of power where the geographic extent is uncertain. The territory key explains the evidence and timing for each snapshot. The optional dashed India–Pakistan line shows the present-day border south of Jammu at any atlas date. <a href="https://github.com/anaba5is/panjab-history-viz/blob/main/site/assets/territory-sources.md" target="_blank" rel="noopener noreferrer">Territory sources and methods</a></p>
+      <h3>Map credits</h3>
+      <p>Regional hillshade uses NOAA elevation data. Natural Earth supplies the world relief and shorelines. The interactive globe is drawn with MapLibre GL JS. <a href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener noreferrer">NOAA ETOPO 2022</a> · <a href="https://www.naturalearthdata.com/downloads/10m-raster-data/10m-shaded-relief/" target="_blank" rel="noopener noreferrer">Natural Earth shaded relief</a> · <a href="https://github.com/maplibre/maplibre-gl-js/blob/v6.20.0/LICENSE.txt" target="_blank" rel="noopener noreferrer">MapLibre license</a></p>
+      <h3>Reading the timeline</h3>
+      <p>Choose an era or play through the chronology. Era events opens the dated index for the current era. Stops within each era are evenly spaced. In Explore events, search by place, name or year, or choose Sikh trail to follow it on the globe.</p>
+      <p>Choose Explore history on an event card to find the illustrated chapter, thematic journeys and archival maps. Follow on the map adds journey stops to the event card.</p>
+      <p>Use <kbd>←</kbd> and <kbd>→</kbd> to step between events when the globe or another control is out of focus. On a phone, swipe across the event summary to step through the timeline. Tap its handle to expand it. Press <kbd>Esc</kbd> to close an open story or guide.</p>
+      <h3>Sources and illustrations</h3>
+      <p>Each entry links to its own sources. The story view identifies each image by subject, date, and source. The atlas presents a curated chronology across both sides of Punjab and its connected regions.</p>
+    </div>
+  </dialog>
+  <script>
+    {
+      const atlas = document.getElementById('atlas');
+      document.getElementById('skip-link').addEventListener('click', event => {
+        if (!atlas.hasAttribute('data-starting')) return;
+        event.preventDefault();
+        atlas.dataset.skipToChronology = '';
+      });
+      document.getElementById('atlas-entry').addEventListener('error', () => {
+        document.getElementById('atlas-startup').textContent = 'The atlas could not load. Reload the page to try again.';
+      });
+    }
+  </script>
+  <noscript><style>#atlas-startup { display: none; }</style><p class="noscript">Enable JavaScript to explore the interactive atlas.</p></noscript>
+</body>
+</html>

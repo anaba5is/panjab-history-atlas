@@ -1,0 +1,51 @@
+name: Atlas browser checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  atlas:
+    runs-on: ubuntu-24.04
+    # Software-rendered WebGL takes longer at the desktop resolution.
+    timeout-minutes: ${{ matrix.viewport == 'desktop' && 30 || 20 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [desktop, tablet, phone, phone-landscape]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Validate and build the atlas
+        run: |
+          node scripts/check.mjs
+          node scripts/build.mjs
+          node scripts/offline.mjs
+      - uses: actions/upload-artifact@v7
+        if: matrix.viewport == 'desktop'
+        with:
+          name: panjab-history-viz
+          path: dist/panjab-history-viz.html
+          if-no-files-found: error
+      - name: Install the browser test runner
+        run: |
+          npm ci
+          npx --no-install playwright install --with-deps chromium
+      - name: Check the atlas in desktop and mobile browsers
+        env:
+          ATLAS_CHROMIUM_CHANNEL: chromium
+        run: npm test -- --project=${{ matrix.viewport }} --workers=1 --reporter=line
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: atlas-browser-screens-${{ matrix.viewport }}
+          path: .playwright/results/**/*.png
+          include-hidden-files: true
+          if-no-files-found: ignore

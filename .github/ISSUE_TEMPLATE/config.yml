@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report an atlas bug or correction
+    url: https://github.com/anaba5is/panjab-history-viz/issues/new/choose
+    about: Use the shared atlas issue tracker for bugs, historical corrections, and image credits.

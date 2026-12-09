@@ -1,0 +1,15 @@
+{
+  "name": "panjab-history-viz",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs && node scripts/offline.mjs",
+    "build:pages": "node scripts/build.mjs --pages",
+    "publish:pages": "sh scripts/publish-pages.sh",
+    "check": "node scripts/check.mjs",
+    "pretest": "npm run build && npm run build:pages",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2"
+  }
+}

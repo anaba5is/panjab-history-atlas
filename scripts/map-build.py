@@ -1,0 +1,130 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["shapely>=2.1,<3"]
+# ///
+"""Build Punjab's river network and optional international border."""
+
+import argparse
+import json
+from itertools import groupby
+from pathlib import Path
+from zipfile import ZipFile
+
+from shapely.geometry import LineString, Point, box, shape
+from shapely.ops import linemerge, substring
+
+ROOT = Path(__file__).resolve().parents[1]
+WEST, SOUTH, EAST, NORTH = 64, 23, 86, 39
+FRAME = box(WEST, SOUTH, EAST, NORTH)
+RIVERS = ("Indus", "Jhelum", "Chenab", "Ravi", "Beas", "Sutlej", "Panjnad", "Yamuna", "Ganges", "Chambal")
+
+
+def lines(geometry):
+    if geometry.is_empty:
+        return
+    if geometry.geom_type == "LineString":
+        yield geometry
+    elif hasattr(geometry, "geoms"):
+        for member in geometry.geoms:
+            yield from lines(member)
+
+
+def linework(geometry):
+    output = []
+    for line in lines(geometry):
+        if line.length > 0.015:
+            rounded = ([round(x, 3), round(y, 3)] for x, y in line.coords)
+            output.append([point for point, _ in groupby(rounded)])
+    return output
+
+
+def split_at_junction(line, endpoint, name):
+    distance = line.project(endpoint)
+    if not 0 < distance < line.length or line.distance(endpoint) > 0.01:
+        raise ValueError(f"Cannot locate the {name} confluence on the supplied river centerlines")
+    return substring(line, 0, distance), substring(line, distance, line.length)
+
+
+def separate_panjnad(grouped):
+    # Natural Earth carries Panjnad as the lower end of the Chenab. Find the
+    # Sutlej mouth near Uch and split the receiving line there. The source
+    # centerlines miss both junctions by less than a kilometer.
+    near_uch = Point(71.022, 29.367)
+    sutlej_index, sutlej_end = min(
+        ((index, end) for index in range(len(grouped["Sutlej"])) for end in (0, -1)),
+        key=lambda entry: Point(grouped["Sutlej"][entry[0]].coords[entry[1]]).distance(near_uch),
+    )
+    sutlej = list(grouped["Sutlej"][sutlej_index].coords)
+    sutlej_mouth = Point(sutlej[sutlej_end])
+    if sutlej_mouth.distance(near_uch) > 0.04:
+        raise ValueError("Cannot locate the Sutlej mouth near Uch in the supplied river centerlines")
+
+    chenab_index = min(range(len(grouped["Chenab"])), key=lambda index: grouped["Chenab"][index].distance(sutlej_mouth))
+    chenab = grouped["Chenab"][chenab_index]
+    near_indus = Point(70.639, 29.037)
+    if Point(chenab.coords[0]).distance(near_indus) < Point(chenab.coords[-1]).distance(near_indus):
+        chenab = chenab.reverse()
+    upstream, combined = split_at_junction(chenab, sutlej_mouth, "Sutlej–Chenab")
+    sutlej[sutlej_end] = upstream.coords[-1]
+    grouped["Sutlej"][sutlej_index] = LineString(sutlej)
+    grouped["Chenab"][chenab_index] = upstream
+
+    mouth = Point(combined.coords[-1])
+    indus_index = min(range(len(grouped["Indus"])), key=lambda index: grouped["Indus"][index].distance(mouth))
+    upstream_indus, downstream_indus = split_at_junction(grouped["Indus"][indus_index], mouth, "Panjnad–Indus")
+    grouped["Indus"][indus_index] = LineString([*upstream_indus.coords, *downstream_indus.coords[1:]])
+    grouped["Panjnad"] = [LineString([*combined.coords[:-1], upstream_indus.coords[-1]])]
+
+
+def load_rivers(source):
+    features = json.loads(source.read_text(encoding="utf-8"))["features"]
+    grouped = {name: [] for name in RIVERS}
+    for feature in features:
+        name = feature["properties"].get("name_en")
+        if name in grouped:
+            river = shape(feature["geometry"])
+            grouped[name].extend(lines(river.intersection(FRAME)))
+    separate_panjnad(grouped)
+    return [
+        {"name": name, "lines": linework(linemerge(segments))}
+        for name, segments in grouped.items()
+        if segments
+    ]
+
+
+def load_border(source):
+    with ZipFile(source) as archive, archive.open("cliopatria.geojson") as content:
+        features = json.load(content)["features"]
+
+    pakistan = next(
+        feature
+        for feature in features
+        if feature["properties"]["Name"] == "Islamic Republic of Pakistan"
+        and feature["properties"]["ToYear"] == 2024
+    )
+    border_window = box(68.7, SOUTH, 76, 32.70)
+    geometry = shape(pakistan["geometry"]).boundary.intersection(border_window)
+    # The longest segment is the continuous eastern border below the Jammu area.
+    border = max(lines(geometry), key=lambda line: line.length)
+    return linework(border.simplify(0.01))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rivers", type=Path, required=True)
+    parser.add_argument("--polities", type=Path, required=True)
+    args = parser.parse_args()
+
+    layers = {
+        "bounds": [WEST, SOUTH, EAST, NORTH],
+        "rivers": load_rivers(args.rivers),
+        "borders": load_border(args.polities),
+    }
+    with (ROOT / "assets/map-geometry.mjs").open("w", encoding="utf-8") as target:
+        target.write("// Generated by scripts/map-build.py. Source credits in map-sources.md.\n")
+        for name, layer in layers.items():
+            target.write(f"export const {name} = {json.dumps(layer, separators=(',', ':'))};\n")
+
+
+if __name__ == "__main__":
+    main()
