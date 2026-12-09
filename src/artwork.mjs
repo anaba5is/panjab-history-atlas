@@ -79,6 +79,14 @@ export const artwork = {
     credit: 'Alexander and Porus, Charles Le Brun’s retrospective painting of the encounter, 1673 (public domain).',
     licenseUrl: publicDomain,
   },
+  'shahbazgarhi-edicts': {
+    file: 'shahbazgarhi-edict.webp',
+    placeholder: '#82766e',
+    alt: 'Shallow Kharoshthi letters carved into the face of a weathered boulder',
+    url: 'https://www.livius.org/pictures/pakistan/shahbazgarhi/shahbazgarhi-large-edict-3/',
+    credit: 'Detail of Ashoka’s rock edict at Shahbazgarhi. Photograph by Jona Lendering, Livius (CC0, converted to WebP).',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
   sirkap: {
     file: 'sirkap-stupa.webp',
     placeholder: '#9c9796',
@@ -356,6 +364,15 @@ export const artwork = {
     url: commons + 'Lahore_Museum,_Lahore.jpg',
     credit: 'The Lahore Museum building on the Mall. Photograph by Guilhem Vellut, 2005 (CC BY-SA 2.0, resized and converted to WebP).',
     licenseUrl: cc2,
+  },
+  'kangra-earthquake': {
+    file: 'kangra-earthquake-map-1908.webp',
+    placeholder: '#c5bda4',
+    previewFit: 'contain',
+    alt: 'A shaded map of the western Himalaya with curved lines marking levels of earthquake shaking',
+    url: 'https://upload.wikimedia.org/wikipedia/commons/f/fc/The_physics_of_earthquake_phenomena_%28IA_physicsofearthqu00knotrich%29.pdf#page=63',
+    credit: 'C. S. Middlemiss’s map of shaking during the 1905 Kangra earthquake, reproduced in C. G. Knott’s The Physics of Earthquake Phenomena (1908), fig. 11 (public domain, cropped, rotated, and converted to WebP).',
+    licenseUrl: publicDomain,
   },
   'nankana-massacre': {
     file: 'nankana-corridor.webp',
