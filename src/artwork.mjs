@@ -388,9 +388,9 @@ export const artwork = {
     file: 'panjab-in-1765.webp',
     placeholder: '#e9ddb6',
     position: '51% 39%',
-    alt: 'A 1909 reconstruction of northwestern India in 1765 with Lahore and Patiala marked',
-    url: commons + 'NWIndia_1765_imperial_gazeteer.JPG',
-    credit: 'Northwestern India in 1765, from the Imperial Gazetteer of India atlas, plate 27 (Oxford University Press, 1909). Atlas cartography by J. G. Bartholomew. Scan, crop, and annotations by Fowler&fowler (public domain, resized and converted to WebP).',
+    alt: 'Northwestern detail from the 1765 map with Lahore and Patiala marked east of the Indus',
+    url: commons + 'India1765and1805b.jpg#filehistory',
+    credit: 'Detail of India in 1765, Imperial Gazetteer Atlas of India, plate 27 (Oxford, Clarendon Press, 1909). Cartography by J. G. Bartholomew. Public-domain scan by Fowler&fowler, cropped and converted to WebP.',
     licenseUrl: publicDomain,
   },
   'canal-colonies': {

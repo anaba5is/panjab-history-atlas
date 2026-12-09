@@ -209,9 +209,11 @@ test('returns from a Guide story to the same stop and reading position', async (
 test('inspects a credited archival map and opens a dated globe snapshot', async ({ page }) => {
   await page.goto('/panjab-history-viz/#history/maps');
   const guide = page.getByRole('dialog', { name: 'History guide' });
-  await guide.getByRole('button', { name: /The ground at Jallianwala Bagh/ }).click();
-  await expect(guide.getByRole('link', { name: 'View original source' })).toHaveAttribute('href', /^https:\/\//);
-  await expect.poll(() => guide.locator('figure img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  await guide.getByRole('button', { name: /Panjab in 1765/ }).click();
+  await expect(guide.getByRole('link', { name: 'View original source' })).toHaveAttribute('href', /India1765and1805b\.jpg#filehistory$/);
+  await expect(guide.locator('figure img')).toHaveAttribute('src', /panjab-in-1765\.webp$/);
+  await expect(guide.locator('figcaption')).toContainText('J. G. Bartholomew');
+  await expect.poll(() => guide.locator('figure img').evaluate(image => image.naturalWidth)).toBe(414);
   await guide.getByRole('button', { name: 'Back to maps' }).click();
   const partition = guide.getByRole('button', { name: /Lines drawn across Panjab/ });
   await partition.click();
@@ -298,10 +300,11 @@ test('links to the Partition plate from the standalone atlas', async ({ page }, 
   test.skip(testInfo.project.name !== 'desktop', 'One browser is enough to verify the standalone package');
   await page.goto('/panjab-history-viz.html#history/maps');
   const guide = page.getByRole('dialog', { name: 'History guide' });
-  await guide.getByRole('button', { name: /The ground at Jallianwala Bagh/ }).click();
+  await guide.getByRole('button', { name: /Panjab in 1765/ }).click();
   const plate = guide.locator('figure img');
   await expect(plate).toHaveAttribute('src', /^data:image\/webp;base64,/);
-  await expect.poll(() => plate.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => plate.evaluate(image => image.naturalWidth)).toBe(414);
+  await expect(guide.locator('figcaption')).toContainText('J. G. Bartholomew');
   await guide.getByRole('button', { name: 'Back to maps' }).click();
   await guide.getByRole('button', { name: /Lines drawn across Panjab/ }).click();
   await expect(guide.getByRole('link', { name: 'View source image' })).toHaveAttribute('href', partitionBoundaryPlate.url);
